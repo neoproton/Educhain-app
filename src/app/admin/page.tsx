@@ -366,17 +366,32 @@ export default function AdminPage() {
   type AdminTabId = "csv" | "upload" | "manage" | "chapters" | "subjects" | "classes" | "levels" | "users" | "rooms" | "sql";
   const [activeTab, setActiveTab] = useState<AdminTabId>("csv");
   const [isSideMenuOpen, setIsSideMenuOpen] = useState(false);
-  useBodyScrollLock(isSideMenuOpen);
+  const menuContainerRef = useRef<HTMLDivElement>(null);
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setIsScrolled(window.scrollY > 18);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     if (!isSideMenuOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
+      if (e.key === "Escape") setIsSideMenuOpen(false);
+    };
+    const onMouseDown = (e: MouseEvent) => {
+      if (menuContainerRef.current && !menuContainerRef.current.contains(e.target as Node)) {
         setIsSideMenuOpen(false);
       }
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    window.addEventListener("mousedown", onMouseDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("mousedown", onMouseDown);
+    };
   }, [isSideMenuOpen]);
   
   // Chapter Ordering Management State
@@ -1105,96 +1120,175 @@ export default function AdminPage() {
   return (
     <div className="min-h-screen overflow-x-clip educhain-bg text-neutral-900 dark:text-neutral-100 font-sans selection:bg-blue-600 selection:text-white relative">
       
-      {/* Pinned Top Studio Header with Side Pop-Out Menu Trigger */}
-      <header className="sticky top-0 z-30 border-b border-neutral-200/80 dark:border-white/10 bg-white/85 dark:bg-[#101827]/90 backdrop-blur-xl transition-colors duration-200 shadow-xs">
-        {/* Accent gradient line */}
-        <div className="h-[2px] w-full bg-gradient-to-r from-[#2563EB] via-[#22D3EE] to-[#A78BFA] opacity-80" />
+      {/* Pinned Top Studio Header (Matches OG EduChain Liquid Glass Scroll Chrome) */}
+      <header
+        className={`sticky top-0 z-30 w-full transition-all duration-300 ${
+          isScrolled ? "pt-2 sm:pt-3 px-2 sm:px-4 lg:px-6" : ""
+        }`}
+      >
+        <div
+          className={`mx-auto transition-all duration-300 ${
+            isScrolled
+              ? "max-w-7xl rounded-2xl liquid-glass-nav"
+              : "w-full border-b border-slate-200/80 dark:border-[#223149]/70 bg-white/85 dark:bg-[#101827]/85 backdrop-blur-xl shadow-xs"
+          }`}
+        >
+          {!isScrolled && (
+            <div className="h-[2px] w-full bg-gradient-to-r from-[#2563EB] via-[#22D3EE] to-[#A78BFA] opacity-80" />
+          )}
 
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
-          
-          {/* Left: Back Link + Brand Title + Active Section Selector */}
-          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-            <Link
-              href="/"
-              className="w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center rounded-xl border border-neutral-200/90 dark:border-white/10 bg-white dark:bg-[#182438] text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-50 dark:hover:bg-white/5 transition-colors shrink-0 shadow-xs"
-              title="Return to Student Map"
-            >
-              <ArrowLeft className="w-4 h-4" />
-            </Link>
+          <div className="max-w-7xl mx-auto px-3 sm:px-5 lg:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4">
+            {/* Left: Brand Logo + Studio Title + Active Section Switcher */}
+            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+              <Link
+                href="/"
+                className="flex items-center gap-2.5 shrink-0 group focus:outline-none"
+                title="EduChain Student Portal"
+              >
+                <div className="relative w-8 h-8 sm:w-9 sm:h-9 rounded-xl overflow-hidden border border-[#2563EB]/40 dark:border-[#22D3EE]/40 bg-[#101827] shadow-[0_0_16px_rgba(37,99,235,0.28)] group-hover:scale-105 transition-transform shrink-0">
+                  <img
+                    src="/logo.png"
+                    alt="EduChain"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="hidden sm:flex flex-col">
+                  <div className="flex items-center gap-1.5">
+                    <span className="font-heading font-extrabold text-sm sm:text-base tracking-tight text-slate-900 dark:text-[#F8FAFC] leading-none">
+                      EduChain Studio
+                    </span>
+                    <span className="hidden md:inline-block text-[9px] font-mono font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-blue-500/10 text-[#2563EB] dark:bg-cyan-500/15 dark:text-[#22D3EE] border border-blue-500/20 dark:border-cyan-500/25 leading-none">
+                      Admin
+                    </span>
+                  </div>
+                  <span className="text-[10px] font-mono text-slate-500 dark:text-[#94A3B8] mt-0.5 hidden lg:inline">
+                    Curriculum &amp; Arena Console
+                  </span>
+                </div>
+              </Link>
 
-            {/* Brand Logo & Studio Title */}
-            <div className="flex items-center gap-2 shrink-0">
-              <img
-                src="/logo.png"
-                alt="EduChain"
-                className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg object-cover border border-neutral-200 dark:border-white/10 shadow-xs shrink-0"
-              />
-              <div className="hidden sm:flex items-center gap-1.5 min-w-0">
-                <span className="font-heading font-extrabold text-sm sm:text-base tracking-tight text-neutral-900 dark:text-white truncate">
-                  EduChain Studio
-                </span>
-                <span className="hidden md:inline-block text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md bg-blue-500/10 text-blue-700 dark:bg-cyan-500/15 dark:text-cyan-300 border border-blue-500/20 dark:border-cyan-500/25 shrink-0">
-                  Admin
-                </span>
+              <div className="h-5 w-[1px] bg-slate-200 dark:bg-[#223149] shrink-0" />
+
+              {/* Unified Section Switcher Dropdown */}
+              <div ref={menuContainerRef} className="relative">
+              {(() => {
+                const tabMeta = {
+                  csv: { label: "CSV Import", icon: FileSpreadsheet },
+                  upload: { label: "Add MCQ", icon: Plus },
+                  manage: { label: "Stages", icon: BookOpen, count: allStages.length },
+                  chapters: { label: "Chapters", icon: ListOrdered },
+                  subjects: { label: "Subjects", icon: Layers, count: allSubjects.length },
+                  classes: { label: "Classes", icon: GraduationCap, count: allClasses.length },
+                  levels: { label: "XP & Streak", icon: Award },
+                  users: { label: "Scholars", icon: Users },
+                  rooms: { label: "Public Rooms", icon: Swords },
+                  sql: { label: "Cloud SQL", icon: Database },
+                }[activeTab];
+                const CurrentIcon = tabMeta.icon;
+                return (
+                  <button
+                    type="button"
+                    aria-expanded={isSideMenuOpen}
+                    onClick={() => {
+                      sound.playClick();
+                      setIsSideMenuOpen((prev) => !prev);
+                    }}
+                    className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-blue-500/12 via-cyan-500/8 to-transparent dark:from-[#2563EB]/22 dark:via-[#22D3EE]/12 dark:to-transparent border border-[#2563EB]/25 dark:border-[#22D3EE]/30 text-xs font-semibold text-slate-900 dark:text-[#F8FAFC] hover:border-[#2563EB]/50 dark:hover:border-[#22D3EE]/50 shadow-xs cursor-pointer group transition-all shrink-0"
+                    title="Switch Admin Tool (10 Tools)"
+                  >
+                    <CurrentIcon className="w-3.5 h-3.5 text-[#2563EB] dark:text-[#22D3EE] shrink-0" />
+                    <span className="font-bold max-w-[95px] sm:max-w-none truncate">
+                      {tabMeta.label}
+                    </span>
+                    {"count" in tabMeta && tabMeta.count !== undefined && (
+                      <span className="px-1.5 py-0.2 rounded-full text-[10px] font-mono font-bold bg-blue-500/15 dark:bg-cyan-500/20 text-[#2563EB] dark:text-[#22D3EE]">
+                        {tabMeta.count}
+                      </span>
+                    )}
+                    <ChevronDown className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 shrink-0 ${isSideMenuOpen ? "rotate-180" : ""}`} />
+                  </button>
+                );
+              })()}
+
+              {isSideMenuOpen && (
+                <div
+                  role="menu"
+                  aria-label="Admin Features Menu"
+                  className={`fixed sm:absolute left-3 right-3 sm:left-0 sm:right-auto ${isScrolled ? "top-[78px]" : "top-[68px]"} sm:top-full sm:mt-2 sm:w-[440px] rounded-2xl bg-white/[0.97] dark:bg-[#182438]/[0.97] backdrop-blur-xl border border-slate-200/90 dark:border-[#263B5B] shadow-2xl p-3 z-50 animate-in fade-in slide-in-from-top-2 duration-150 max-h-[75vh] overflow-y-auto`}
+                >
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                    {[
+                      { id: "csv", label: "CSV Import", icon: FileSpreadsheet, desc: "Bulk MCQ spreadsheet" },
+                      { id: "upload", label: "Add MCQ", icon: Plus, desc: "Manual question builder" },
+                      { id: "manage", label: "Stages", count: allStages.length, icon: BookOpen, desc: "Edit & organize stages" },
+                      { id: "chapters", label: "Chapters", icon: ListOrdered, desc: "Chapter order & titles" },
+                      { id: "subjects", label: "Subjects", count: allSubjects.length, icon: Layers, desc: "Subject tags & colors" },
+                      { id: "classes", label: "Classes", count: allClasses.length, icon: GraduationCap, desc: "Grades & standards" },
+                      { id: "levels", label: "XP & Streak", icon: Award, desc: "Rank & streak rules" },
+                      { id: "users", label: "Scholars", icon: Users, desc: "Registered profiles" },
+                      { id: "rooms", label: "Public Rooms", icon: Swords, desc: "Live battle moderation" },
+                      { id: "sql", label: "Cloud SQL", icon: Database, desc: "Supabase RLS script" },
+                    ].map((item) => {
+                      const Icon = item.icon;
+                      const isActive = activeTab === item.id;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            sound.playClick();
+                            setActiveTab(item.id as AdminTabId);
+                            setIsSideMenuOpen(false);
+                          }}
+                          className={`flex items-center justify-between gap-2 p-2.5 rounded-xl text-left transition-all cursor-pointer ${
+                            isActive
+                              ? "bg-gradient-to-r from-[#2563EB]/15 to-[#22D3EE]/15 border border-[#2563EB]/35 dark:border-[#22D3EE]/40 text-[#2563EB] dark:text-[#22D3EE] shadow-2xs"
+                              : "hover:bg-slate-100/80 dark:hover:bg-[#182438]/90 text-slate-700 dark:text-slate-200 border border-transparent"
+                          }`}
+                        >
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <div className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
+                              isActive
+                                ? "bg-[#2563EB] dark:bg-[#22D3EE] text-white dark:text-slate-900"
+                                : "bg-slate-100 dark:bg-[#101827] text-slate-500 dark:text-slate-400"
+                            }`}>
+                              <Icon className="w-3.5 h-3.5" />
+                            </div>
+                            <div className="min-w-0">
+                              <div className="text-xs font-bold truncate leading-tight">
+                                {item.label}
+                              </div>
+                              <div className="text-[10px] text-slate-500 dark:text-[#94A3B8] truncate leading-tight mt-0.5">
+                                {item.desc}
+                              </div>
+                            </div>
+                          </div>
+                          {item.count !== undefined && (
+                            <span className="px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold bg-slate-200/70 dark:bg-white/10 text-slate-600 dark:text-slate-300 shrink-0">
+                              {item.count}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
               </div>
             </div>
 
-            {/* Breadcrumb Separator */}
-            <div className="h-5 w-[1px] bg-neutral-200 dark:border-white/10 shrink-0" />
-
-            {/* Active Feature / Section Switcher (Single Unified Menu Trigger) */}
-            {(() => {
-              const tabMeta = {
-                csv: { label: "CSV Import", icon: FileSpreadsheet },
-                upload: { label: "Add MCQ", icon: Plus },
-                manage: { label: "Stages", icon: BookOpen, count: allStages.length },
-                chapters: { label: "Chapters", icon: ListOrdered },
-                subjects: { label: "Subjects", icon: Layers, count: allSubjects.length },
-                classes: { label: "Classes", icon: GraduationCap, count: allClasses.length },
-                levels: { label: "XP & Streak", icon: Award },
-                users: { label: "Scholars", icon: Users },
-                rooms: { label: "Public Rooms", icon: Swords },
-                sql: { label: "Cloud SQL", icon: Database },
-              }[activeTab];
-              const CurrentIcon = tabMeta.icon;
-              return (
-                <button
-                  type="button"
-                  onClick={() => {
-                    sound.playClick();
-                    setIsSideMenuOpen(true);
-                  }}
-                  className="flex items-center gap-1.5 sm:gap-2 h-9 px-2.5 sm:px-3 rounded-xl border border-neutral-200/90 dark:border-white/10 bg-white dark:bg-[#182438] hover:border-blue-500/40 dark:hover:border-cyan-500/40 hover:bg-neutral-50 dark:hover:bg-[#1e2f47] text-xs font-semibold text-neutral-700 dark:text-neutral-200 shadow-xs cursor-pointer group transition-all shrink-0"
-                  title="Switch Admin Feature (10 Tools Available)"
-                >
-                  <CurrentIcon className="w-3.5 h-3.5 text-blue-600 dark:text-cyan-400 shrink-0" />
-                  <span className="font-bold text-neutral-900 dark:text-white max-w-[100px] xs:max-w-[130px] sm:max-w-none truncate">
-                    {tabMeta.label}
-                  </span>
-                  {"count" in tabMeta && tabMeta.count !== undefined && (
-                    <span className="px-1.5 py-0.2 rounded-full text-[10px] font-mono font-bold bg-blue-500/10 dark:bg-cyan-500/20 text-blue-700 dark:text-cyan-300">
-                      {tabMeta.count}
-                    </span>
-                  )}
-                  <ChevronDown className="w-3 h-3 text-neutral-400 group-hover:translate-y-0.5 transition-transform shrink-0" />
-                </button>
-              );
-            })()}
-          </div>
-
-          {/* Right Controls: Cloud Status, Sync, Student App Link, Lock */}
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            {/* Unified Cloud Status, Auth & Sync Control Bar */}
-            <div className="inline-flex items-center h-8 sm:h-9 rounded-xl border border-neutral-200/90 dark:border-white/10 bg-neutral-50/90 dark:bg-[#182438] divide-x divide-neutral-200/80 dark:divide-white/10 shadow-xs overflow-hidden">
+            {/* Right Controls: Sleek Pills & Actions */}
+            <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+              {/* Cloud Status Pill */}
               {cloudSyncStatus === "connected" ? (
                 <div
-                  className="h-full px-2 sm:px-3 flex items-center gap-1 sm:gap-1.5 text-[11px] sm:text-xs font-medium text-neutral-700 dark:text-neutral-200"
+                  className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-[11px] font-mono font-semibold text-emerald-700 dark:text-emerald-300"
                   title="Supabase Cloud connected: changes synchronize with your Supabase database"
                 >
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
-                  <Cloud className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 hidden sm:block shrink-0" />
                   <span className="hidden xl:inline">Cloud Synced</span>
-                  <span className="hidden sm:inline xl:hidden">Synced</span>
+                  <span className="xl:hidden">Synced</span>
                 </div>
               ) : (
                 <button
@@ -1203,7 +1297,7 @@ export default function AdminPage() {
                     sound.playClick();
                     setActiveTab("sql");
                   }}
-                  className="h-full px-2 sm:px-3 flex items-center gap-1 sm:gap-1.5 text-[11px] sm:text-xs font-medium text-amber-700 dark:text-amber-300 hover:bg-amber-500/10 transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/25 text-[11px] font-mono font-semibold text-amber-700 dark:text-amber-300 hover:bg-amber-500/20 transition-colors cursor-pointer"
                   title="Supabase table not detected. Click to set up."
                 >
                   <CloudOff className="w-3.5 h-3.5 shrink-0" />
@@ -1211,6 +1305,7 @@ export default function AdminPage() {
                 </button>
               )}
 
+              {/* Cloud Admin Auth */}
               <button
                 type="button"
                 onClick={() => {
@@ -1222,10 +1317,10 @@ export default function AdminPage() {
                     setIsCloudAuthOpen(true);
                   }
                 }}
-                className={`h-full px-2.5 sm:px-3 flex items-center gap-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
                   isCloudAdmin
-                    ? "text-emerald-700 dark:text-emerald-300 hover:bg-neutral-100 dark:hover:bg-white/5"
-                    : "text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-white/5"
+                    ? "text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 border border-emerald-500/25 hover:bg-emerald-500/15"
+                    : "text-slate-700 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-[#182438]"
                 }`}
                 title={isCloudAdmin ? `Authenticated as ${cloudUserEmail || "Cloud Admin"} (Click to sign out)` : "Sign in with Supabase Cloud Admin account to write changes"}
               >
@@ -1237,231 +1332,44 @@ export default function AdminPage() {
                 <span className="hidden md:inline">{isCloudAdmin ? "Admin Auth" : "Sign In"}</span>
               </button>
 
+              {/* Sync to Cloud */}
               <button
                 type="button"
                 disabled={isPushingCloud}
                 onClick={handlePushToCloud}
-                className="h-full px-2.5 sm:px-3 flex items-center gap-1.5 text-xs font-medium text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-white/5 transition-colors disabled:opacity-50 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-[#182438] transition-colors disabled:opacity-50 cursor-pointer"
                 title="Push all locally stored stages & MCQs to Supabase cloud"
               >
-                <RefreshCw className={`w-3.5 h-3.5 text-neutral-500 dark:text-neutral-400 ${isPushingCloud ? "animate-spin" : ""}`} />
+                <RefreshCw className={`w-3.5 h-3.5 text-[#2563EB] dark:text-[#22D3EE] ${isPushingCloud ? "animate-spin" : ""}`} />
                 <span className="hidden sm:inline">Sync</span>
               </button>
+
+              {/* Student Portal Link */}
+              <Link
+                href="/"
+                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200/80 dark:border-[#223149] bg-white/80 dark:bg-[#182438]/80 text-slate-700 dark:text-slate-200 hover:text-[#2563EB] dark:hover:text-[#22D3EE] hover:border-[#2563EB]/40 dark:hover:border-[#22D3EE]/40 transition-all shadow-xs"
+                title="Open Student Portal"
+              >
+                <span className="hidden sm:inline">Student App</span>
+                <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+              </Link>
+
+              {/* Lock Studio */}
+              <button
+                type="button"
+                onClick={handleLockAdmin}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-rose-600 dark:text-rose-400 bg-rose-500/10 border border-rose-500/20 hover:bg-rose-500/20 transition-colors cursor-pointer"
+                title="Lock admin session"
+              >
+                <LogOut className="w-3.5 h-3.5 shrink-0" />
+                <span className="hidden sm:inline">Lock</span>
+              </button>
             </div>
-
-            <Link
-              href="/"
-              target="_blank"
-              className="hidden sm:inline-flex items-center gap-1.5 h-9 px-3 rounded-xl border border-neutral-200/90 dark:border-white/10 bg-white dark:bg-[#182438] text-neutral-700 dark:text-neutral-200 hover:bg-neutral-50 dark:hover:bg-white/5 shadow-xs transition-colors text-xs font-semibold"
-            >
-              <span>Student Portal</span>
-              <ExternalLink className="w-3.5 h-3.5 text-neutral-400" />
-            </Link>
-
-            <button
-              type="button"
-              onClick={handleLockAdmin}
-              className="inline-flex items-center gap-1.5 h-8 sm:h-9 px-2.5 sm:px-3 rounded-xl text-xs font-semibold border border-neutral-200/90 dark:border-white/10 bg-white dark:bg-[#182438] text-neutral-600 dark:text-neutral-300 hover:text-rose-600 dark:hover:text-rose-400 hover:border-rose-300 dark:hover:border-rose-500/30 hover:bg-rose-50/70 dark:hover:bg-rose-500/10 shadow-xs transition-colors cursor-pointer"
-              title="Lock admin session"
-            >
-              <LogOut className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Lock</span>
-            </button>
           </div>
         </div>
       </header>
 
-      {/* ======================================================== */}
-      {/* SIDE POP-OUT MENU DRAWER (ALL 10 ADMIN FEATURES)        */}
-      {/* ======================================================== */}
-      {isSideMenuOpen && (
-        <div className="fixed inset-0 z-50 flex">
-          {/* Backdrop Blur Overlay */}
-          <div
-            className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity animate-in fade-in duration-200"
-            onClick={() => {
-              sound.playClick();
-              setIsSideMenuOpen(false);
-            }}
-          />
-
-          {/* Sliding Side Pop-Out Panel */}
-          <aside
-            aria-label="Admin Side Menu Drawer"
-            className="relative w-full max-w-[340px] sm:max-w-[380px] bg-white dark:bg-[#101827] border-r border-neutral-200/90 dark:border-white/10 shadow-2xl flex flex-col z-10 animate-in slide-in-from-left duration-300 h-full"
-          >
-            {/* Pinned Drawer Header */}
-            <div className="p-4 sm:p-5 border-b border-neutral-200/80 dark:border-white/10 flex items-center justify-between gap-3 bg-neutral-50/80 dark:bg-[#141f31]/90">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <img
-                  src="/logo.png"
-                  alt="EduChain"
-                  className="w-9 h-9 rounded-xl object-cover border border-neutral-200 dark:border-white/10 shadow-xs shrink-0"
-                />
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1.5">
-                    <span className="font-heading font-extrabold text-base text-neutral-900 dark:text-white truncate">
-                      EduChain Studio
-                    </span>
-                    <span className="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded bg-blue-500/15 text-blue-600 dark:text-cyan-400 shrink-0">
-                      Admin
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-neutral-500 dark:text-neutral-400 truncate">
-                    Platform Management Console
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  sound.playClick();
-                  setIsSideMenuOpen(false);
-                }}
-                aria-label="Close Side Menu"
-                className="p-1.5 rounded-lg text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-200/70 dark:hover:bg-white/10 transition-colors cursor-pointer shrink-0"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            {/* Scrollable Feature Sections */}
-            <div className="flex-1 overflow-y-auto overscroll-contain p-3 sm:p-4 space-y-4">
-              {[
-                {
-                  category: "Curriculum & Quest Content",
-                  items: [
-                    { id: "manage", label: "Stages", count: allStages.length, icon: BookOpen, desc: "Stage progression nodes & question sets" },
-                    { id: "chapters", label: "Chapters", icon: ListOrdered, desc: "Syllabus chapter titles & ordering" },
-                    { id: "subjects", label: "Subjects", count: allSubjects.length, icon: Layers, desc: "Academic subject tags & badge colors" },
-                    { id: "classes", label: "Classes", count: allClasses.length, icon: GraduationCap, desc: "Grades, standards & level groups" },
-                    { id: "upload", label: "Add MCQ", icon: Plus, desc: "Manual quiz authoring & question builder" },
-                    { id: "csv", label: "CSV Import", icon: FileSpreadsheet, desc: "Bulk question spreadsheet ingestion" },
-                  ],
-                },
-                {
-                  category: "Gamification & Community",
-                  items: [
-                    { id: "levels", label: "XP & Streak", icon: Award, desc: "Daily streak rules & XP level progression" },
-                    { id: "users", label: "Scholars", icon: Users, desc: "Student profiles, stats & account management" },
-                    { id: "rooms", label: "Public Rooms", icon: Swords, desc: "Real-time multiplayer battle arena" },
-                  ],
-                },
-                {
-                  category: "Infrastructure & Database",
-                  items: [
-                    { id: "sql", label: "Cloud SQL", icon: Database, desc: "Supabase tables, RLS scripts & schema sync" },
-                  ],
-                },
-              ].map((section) => (
-                <div key={section.category} className="space-y-1">
-                  <div className="px-2 text-[10px] font-mono uppercase tracking-wider text-neutral-400 dark:text-neutral-500 font-bold">
-                    {section.category}
-                  </div>
-                  <div className="space-y-0.5">
-                    {section.items.map((item) => {
-                      const Icon = item.icon;
-                      const isActive = activeTab === item.id;
-                      return (
-                        <button
-                          key={item.id}
-                          type="button"
-                          onClick={() => {
-                            sound.playClick();
-                            setActiveTab(item.id as AdminTabId);
-                            setIsSideMenuOpen(false);
-                          }}
-                          className={`w-full flex items-center justify-between p-2.5 rounded-xl transition-all cursor-pointer text-left group ${
-                            isActive
-                              ? "bg-gradient-to-r from-blue-500/15 via-cyan-500/15 to-transparent border border-blue-500/30 dark:border-cyan-500/40 text-blue-700 dark:text-cyan-300 font-bold shadow-xs"
-                              : "hover:bg-neutral-100/80 dark:hover:bg-[#182438] text-neutral-700 dark:text-neutral-300 border border-transparent"
-                          }`}
-                        >
-                          <div className="flex items-center gap-3 min-w-0">
-                            <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 border transition-all ${
-                              isActive
-                                ? "bg-blue-600 text-white dark:bg-cyan-500 dark:text-black border-transparent shadow-xs"
-                                : "bg-neutral-100 dark:bg-white/5 border-neutral-200 dark:border-white/10 text-neutral-500 dark:text-neutral-400 group-hover:scale-105"
-                            }`}>
-                              <Icon className="w-4 h-4" />
-                            </div>
-                            <div className="min-w-0">
-                              <div className="text-xs font-semibold truncate leading-tight flex items-center gap-1.5">
-                                <span>{item.label}</span>
-                                {isActive && (
-                                  <span className="w-1.5 h-1.5 rounded-full bg-blue-600 dark:bg-cyan-400 shrink-0 animate-pulse" />
-                                )}
-                              </div>
-                              <div className="text-[10px] text-neutral-400 dark:text-neutral-500 truncate leading-tight mt-0.5">
-                                {item.desc}
-                              </div>
-                            </div>
-                          </div>
-                          <div className="flex items-center gap-1.5 shrink-0 ml-2">
-                            {item.count !== undefined && (
-                              <span className={`px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold tabular-nums leading-none ${
-                                isActive
-                                  ? "bg-blue-500/20 text-blue-700 dark:text-cyan-300 border border-blue-500/30"
-                                  : "bg-neutral-200/80 dark:bg-white/10 text-neutral-600 dark:text-neutral-400"
-                              }`}>
-                                {item.count}
-                              </span>
-                            )}
-                            <ChevronRight className={`w-3.5 h-3.5 transition-transform ${
-                              isActive ? "text-blue-600 dark:text-cyan-400 translate-x-0.5" : "text-neutral-300 dark:text-neutral-600 group-hover:translate-x-0.5"
-                            }`} />
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* Pinned Drawer Footer */}
-            <div className="p-3 sm:p-4 border-t border-neutral-200/80 dark:border-white/10 bg-neutral-50/80 dark:bg-[#141f31]/80 space-y-2 shrink-0">
-              <div className="flex items-center gap-2">
-                <Link
-                  href="/"
-                  target="_blank"
-                  onClick={() => setIsSideMenuOpen(false)}
-                  className="flex-1 py-2 px-3 rounded-xl text-xs font-semibold border border-neutral-200/90 dark:border-white/10 bg-white dark:bg-[#182438] text-neutral-700 dark:text-neutral-200 hover:bg-neutral-50 dark:hover:bg-white/5 transition-all text-center flex items-center justify-center gap-1.5 shadow-xs"
-                >
-                  <ExternalLink className="w-3.5 h-3.5 text-neutral-400" />
-                  <span>Student App</span>
-                </Link>
-                <button
-                  type="button"
-                  disabled={isPushingCloud}
-                  onClick={() => {
-                    sound.playClick();
-                    handlePushToCloud();
-                  }}
-                  className="flex-1 py-2 px-3 rounded-xl text-xs font-semibold border border-neutral-200/90 dark:border-white/10 bg-white dark:bg-[#182438] text-neutral-700 dark:text-neutral-200 hover:bg-neutral-50 dark:hover:bg-white/5 transition-all text-center flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer shadow-xs"
-                >
-                  <RefreshCw className={`w-3.5 h-3.5 ${isPushingCloud ? "animate-spin" : ""}`} />
-                  <span>Sync Cloud</span>
-                </button>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => {
-                  sound.playClick();
-                  setIsSideMenuOpen(false);
-                  handleLockAdmin();
-                }}
-                className="w-full py-2 px-3 rounded-xl text-xs font-semibold text-rose-600 dark:text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
-              >
-                <LogOut className="w-3.5 h-3.5" />
-                <span>Lock Admin Session</span>
-              </button>
-            </div>
-          </aside>
-        </div>
-      )}
-
+      
       {/* Notification Toast */}
       {notification && (
         <div className={`fixed bottom-4 left-3 right-3 sm:left-auto sm:bottom-6 sm:right-6 z-50 sm:max-w-md px-4 py-3 rounded-xl shadow-xl flex items-center gap-2.5 text-xs font-medium border animate-in slide-in-from-bottom-3 ${

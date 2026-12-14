@@ -44,7 +44,15 @@ export const Navbar: React.FC<NavbarProps> = ({
   const { xp, currentStreak, settings, updateSettings, toggleTheme, mistakes, name, avatar, isGuest } = useEduStore();
   const { getXpLevels, getStreakLevels } = useCurriculumStore();
   const [hasSession, setHasSession] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
   const [progressionModalTab, setProgressionModalTab] = useState<"streak" | "xp" | null>(null);
+
+  React.useEffect(() => {
+    const onScroll = () => setIsScrolled(window.scrollY > 18);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   React.useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
@@ -83,9 +91,22 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <>
-    <header className="sticky top-0 z-40 w-full border-b border-slate-200/80 dark:border-[#223149]/70 bg-white/85 dark:bg-[#101827]/85 backdrop-blur-xl transition-colors duration-300 shadow-xs">
+    <header
+      className={`sticky top-0 z-40 w-full transition-all duration-300 ${
+        isScrolled ? "pt-2 sm:pt-3 px-2 sm:px-4 lg:px-6" : ""
+      }`}
+    >
+      <div
+        className={`mx-auto transition-all duration-300 overflow-hidden ${
+          isScrolled
+            ? "max-w-7xl rounded-2xl liquid-glass-nav"
+            : "w-full border-b border-slate-200/80 dark:border-[#223149]/70 bg-white/85 dark:bg-[#101827]/85 backdrop-blur-xl shadow-xs"
+        }`}
+      >
       {/* Top subtle gradient accent line */}
-      <div className="h-[2px] w-full bg-gradient-to-r from-[#2563EB] via-[#22D3EE] to-[#A78BFA] opacity-80" />
+      {!isScrolled && (
+        <div className="h-[2px] w-full bg-gradient-to-r from-[#2563EB] via-[#22D3EE] to-[#A78BFA] opacity-80" />
+      )}
 
       <div className="max-w-7xl mx-auto px-2.5 sm:px-4 lg:px-6 xl:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
         
@@ -321,6 +342,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
           <span className="truncate max-w-full">Battle</span>
         </Link>
+      </div>
       </div>
     </header>
 

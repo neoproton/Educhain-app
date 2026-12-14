@@ -36,9 +36,24 @@ export const NextQuestHero: React.FC<NextQuestHeroProps> = ({
     }
   }, [classSubjects, selectedSubject, onSelectSubject]);
 
-  // Find the student's next recommended stage: first uncompleted stage in current class
-  const nextStage = stages.find((s) => !completedStages.includes(s.id)) || stages[0];
-  const nextSubMeta = classSubjects.find((s) => s.id === nextStage?.subject) || classSubjects[0];
+  // Only recommend stages belonging to subjects actually registered for the student's active class
+  const validSubjectIds = new Set(classSubjects.map((s) => s.id));
+  const validClassStages = stages.filter(
+    (s) => Boolean(s.subject) && validSubjectIds.has(s.subject as string)
+  );
+  const selectedSubjectStages = validClassStages.filter(
+    (s) => s.subject === selectedSubject
+  );
+
+  // Recommend first uncompleted stage in the currently selected subject, then any active subject in this class
+  const nextStage =
+    selectedSubjectStages.find((s) => !completedStages.includes(s.id)) ||
+    validClassStages.find((s) => !completedStages.includes(s.id)) ||
+    selectedSubjectStages[0] ||
+    validClassStages[0];
+  const nextSubMeta = nextStage
+    ? classSubjects.find((s) => s.id === nextStage.subject)
+    : undefined;
 
   const handleStartNext = () => {
     if (!nextStage) return;

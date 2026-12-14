@@ -351,8 +351,8 @@ export const QuizModal: React.FC<QuizModalProps> = ({ stage, onClose, onNextStag
         {/* Top subtle gradient accent border */}
         <div className="h-[2px] w-full bg-gradient-to-r from-[#2563EB] via-[#22D3EE] to-[#A78BFA] shrink-0" />
 
-        {/* Pinned Top Header Bar */}
-        <div className="shrink-0 flex items-center justify-between gap-2 px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-200 dark:border-[#263B5B]/80 bg-slate-50/95 dark:bg-[#141f30]/95 backdrop-blur-sm z-10">
+        {/* Pinned Top Header Bar (Liquid Glass) */}
+        <div className="shrink-0 flex items-center justify-between gap-2 px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-200/70 dark:border-[#263B5B]/80 liquid-glass z-10">
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
               <span className="text-[11px] font-mono uppercase tracking-wider text-[#2563EB] dark:text-[#22D3EE] font-bold">
@@ -408,7 +408,7 @@ export const QuizModal: React.FC<QuizModalProps> = ({ stage, onClose, onNextStag
               <div className={`flex items-center gap-1.5 px-3 py-1 rounded-full border transition-all ${
                 timeLeft <= 5 
                   ? "border-rose-500/50 bg-rose-500/15 text-rose-600 dark:text-rose-400 animate-pulse font-bold shadow-[0_0_10px_rgba(244,63,94,0.3)]" 
-                  : "border-slate-200 dark:border-[#263B5B] bg-slate-50 dark:bg-[#101827]/70 text-slate-700 dark:text-slate-200 font-bold"
+                  : "liquid-glass text-slate-700 dark:text-slate-200 font-bold"
               }`}>
                 <Clock className="w-3.5 h-3.5" />
                 <span>{timeLeft}s</span>
@@ -555,19 +555,19 @@ export const QuizModal: React.FC<QuizModalProps> = ({ stage, onClose, onNextStag
 
             {/* Metric Cards Grid */}
             <div className="grid grid-cols-3 gap-2 sm:gap-3.5 w-full max-w-md mb-6">
-              <div className="p-2.5 sm:p-4 rounded-2xl border border-slate-200 dark:border-[#263B5B] bg-slate-50 dark:bg-[#101827]/70 card-lift">
+              <div className="p-2.5 sm:p-4 rounded-2xl liquid-glass card-lift">
                 <div className="text-[10px] sm:text-[11px] font-mono text-slate-500 dark:text-[#94A3B8] uppercase font-bold">Score</div>
                 <div className="font-heading text-lg sm:text-2xl font-extrabold text-slate-900 dark:text-white mt-1">{score}/{questions.length}</div>
               </div>
 
-              <div className="p-2.5 sm:p-4 rounded-2xl border border-slate-200 dark:border-[#263B5B] bg-slate-50 dark:bg-[#101827]/70 card-lift">
+              <div className="p-2.5 sm:p-4 rounded-2xl liquid-glass card-lift">
                 <div className="text-[10px] sm:text-[11px] font-mono text-slate-500 dark:text-[#94A3B8] uppercase font-bold">Accuracy</div>
                 <div className={`font-heading text-lg sm:text-2xl font-extrabold mt-1 ${passed ? "text-emerald-600 dark:text-emerald-400" : "text-amber-600 dark:text-amber-400"}`}>
                   {finalAccuracy}%
                 </div>
               </div>
 
-              <div className="p-2.5 sm:p-4 rounded-2xl border border-slate-200 dark:border-[#263B5B] bg-slate-50 dark:bg-[#101827]/70 card-lift">
+              <div className="p-2.5 sm:p-4 rounded-2xl liquid-glass card-lift">
                 <div className="text-[10px] sm:text-[11px] font-mono text-slate-500 dark:text-[#94A3B8] uppercase font-bold">XP Earned</div>
                 <div className="font-heading text-lg sm:text-2xl font-extrabold text-amber-600 dark:text-amber-400 mt-1">
                   +{Math.round((score / questions.length) * stage.xpReward)}
