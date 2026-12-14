@@ -1037,82 +1037,103 @@ export default function AdminPage() {
   // 1. SECURITY LOCK SCREEN GATE
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen educhain-bg relative flex items-center justify-center p-4 selection:bg-amber-500 selection:text-black overflow-hidden">
+      <div className="min-h-screen educhain-bg vercel-grid relative flex items-center justify-center p-4 selection:bg-[#2563EB] selection:text-white dark:selection:bg-[#22D3EE] dark:selection:text-[#101827] overflow-hidden">
         <div className="absolute -top-24 -left-24 w-96 h-96 glow-orb-blue pointer-events-none -z-10" />
         <div className="absolute -bottom-24 -right-24 w-96 h-96 glow-orb-cyan pointer-events-none -z-10" />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[520px] h-[520px] glow-orb-violet pointer-events-none -z-10 opacity-70" />
 
-        <div className="relative z-10 w-full max-w-md mx-auto p-8 rounded-3xl border border-neutral-200/80 dark:border-white/10 bg-white dark:bg-[#182438] shadow-2xl space-y-6 text-center animate-in fade-in zoom-in-95 duration-200">
-          
-          <div className="w-16 h-16 mx-auto rounded-3xl bg-amber-500/15 border border-amber-500/30 text-amber-500 flex items-center justify-center shadow-[0_0_20px_rgba(245,158,11,0.2)]">
-            <Shield className="w-8 h-8" />
-          </div>
+        <div className="relative z-10 w-full max-w-md mx-auto rounded-3xl liquid-glass shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+          {/* Top Signature Gradient Accent */}
+          <div className="h-[3px] w-full bg-gradient-to-r from-[#2563EB] via-[#22D3EE] to-[#A78BFA]" />
 
-          <div className="space-y-1">
-            <span className="text-[10px] font-mono uppercase px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/25 font-bold">
-              Restricted Area
-            </span>
-            <h2 className="text-2xl font-extrabold text-neutral-900 dark:text-white tracking-tight mt-2 font-space-grotesk">
-              EduChain Admin Security
-            </h2>
-            <p className="text-xs text-neutral-500 dark:text-neutral-400 leading-relaxed max-w-xs mx-auto">
-              Please enter your administrator security passcode to manage the curriculum and student database.
-            </p>
-          </div>
-
-          {authError && (
-            <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-500/25 text-rose-600 dark:text-rose-400 text-xs font-medium flex items-center justify-center gap-2">
-              <AlertCircle className="w-4 h-4 shrink-0" />
-              <span>{authError}</span>
-            </div>
-          )}
-
-          <form onSubmit={handleUnlockAdmin} className="space-y-4 text-left">
-            <div>
-              <label className="block text-xs font-mono font-semibold text-neutral-600 dark:text-neutral-400 uppercase mb-1.5">
-                Admin Master Passcode
-              </label>
+          <div className="p-6 sm:p-8 space-y-6 text-center">
+            {/* Emblem + Shield */}
+            <div className="flex flex-col items-center gap-3">
               <div className="relative">
-                <input
-                  type={showPasscode ? "text" : "password"}
-                  required
-                  value={passcodeInput}
-                  onChange={(e) => setPasscodeInput(e.target.value)}
-                  placeholder="Enter admin passcode"
-                  className="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-50 dark:bg-[#101827] text-sm text-neutral-900 dark:text-white placeholder:text-neutral-500 focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPasscode(!showPasscode)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-black dark:hover:text-white"
-                >
-                  {showPasscode ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
+                <div className="w-16 h-16 rounded-2xl overflow-hidden border border-[#2563EB]/35 dark:border-[#22D3EE]/40 bg-[#101827] shadow-[0_0_28px_rgba(37,99,235,0.3)]">
+                  <img
+                    src="/logo.png"
+                    alt="EduChain Studio"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="w-7 h-7 rounded-xl bg-gradient-to-br from-[#2563EB] to-[#22D3EE] text-white flex items-center justify-center absolute -bottom-1.5 -right-1.5 shadow-md ring-2 ring-white dark:ring-[#182438]">
+                  <Shield className="w-3.5 h-3.5" />
+                </div>
               </div>
-              <div className="flex items-center justify-between mt-1.5 text-[11px] text-neutral-500">
-                <span>Default: <code>admin123</code></span>
-                <span className="font-mono text-neutral-500">Encrypted</span>
-              </div>
+
+              <span className="inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-widest px-3 py-1 rounded-full bg-blue-500/10 dark:bg-cyan-500/15 text-[#2563EB] dark:text-[#22D3EE] border border-blue-500/20 dark:border-cyan-400/25 font-bold">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#22D3EE] animate-pulse" />
+                Restricted Studio Access
+              </span>
             </div>
 
-            <button
-              type="submit"
-              className="w-full py-3 rounded-xl text-xs font-bold btn-educhain-primary flex items-center justify-center gap-2 shadow-lg hover:scale-[1.01] active:scale-[0.99] transition-all cursor-pointer"
-            >
-              <Unlock className="w-4 h-4" />
-              <span>Unlock Admin Panel</span>
-            </button>
-          </form>
+            <div className="space-y-1.5">
+              <h2 className="font-heading text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                EduChain Admin Studio
+              </h2>
+              <p className="text-xs text-slate-500 dark:text-[#94A3B8] leading-relaxed max-w-xs mx-auto">
+                Enter your administrator passcode to manage curriculum tracks, battles, and scholar profiles.
+              </p>
+            </div>
 
-          <div className="pt-2 border-t border-neutral-100 dark:border-white/5">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1.5 text-xs text-neutral-500 dark:text-neutral-400 hover:text-black dark:hover:text-white transition-colors"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Return to Student App</span>
-            </Link>
+            {authError && (
+              <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-500/25 text-rose-600 dark:text-rose-400 text-xs font-medium flex items-center justify-center gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                <span>{authError}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleUnlockAdmin} className="space-y-4 text-left">
+              <div>
+                <label className="block text-[11px] font-mono font-bold text-slate-600 dark:text-[#94A3B8] uppercase tracking-wider mb-1.5">
+                  Administrator Passcode
+                </label>
+                <div className="relative">
+                  <KeyRound className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type={showPasscode ? "text" : "password"}
+                    required
+                    autoFocus
+                    value={passcodeInput}
+                    onChange={(e) => setPasscodeInput(e.target.value)}
+                    placeholder="Enter administrator passcode"
+                    className="w-full pl-10 pr-10 py-3 rounded-xl border border-slate-200 dark:border-[#263B5B] bg-white/80 dark:bg-[#101827]/85 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#2563EB] dark:focus:border-[#22D3EE] focus:ring-2 focus:ring-[#2563EB]/20 dark:focus:ring-[#22D3EE]/20 transition-all"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPasscode(!showPasscode)}
+                    aria-label={showPasscode ? "Hide passcode" : "Show passcode"}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-400 hover:text-slate-800 dark:hover:text-white transition-colors cursor-pointer"
+                  >
+                    {showPasscode ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+                <div className="flex items-center justify-between mt-2 text-[11px] text-slate-500 dark:text-[#94A3B8] font-mono">
+                  <span>Authorized personnel only</span>
+                  <span>Session Protected</span>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                className="w-full py-3.5 rounded-xl text-xs font-bold btn-educhain-primary flex items-center justify-center gap-2 shadow-lg hover:scale-[1.01] active:scale-[0.99] transition-all cursor-pointer"
+              >
+                <Unlock className="w-4 h-4" />
+                <span>Unlock Admin Studio</span>
+              </button>
+            </form>
+
+            <div className="pt-3 border-t border-slate-200/70 dark:border-white/10">
+              <Link
+                href="/"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 dark:text-[#94A3B8] hover:text-[#2563EB] dark:hover:text-[#22D3EE] transition-colors"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>Return to Student Portal</span>
+              </Link>
+            </div>
           </div>
-
         </div>
       </div>
     );
