@@ -13,6 +13,7 @@ import { EditClassModal } from "@/components/admin/EditClassModal";
 import { UsersManager } from "@/components/admin/UsersManager";
 import { ProgressionLevelsEditor } from "@/components/admin/ProgressionLevelsEditor";
 import { RoomsManager } from "@/components/admin/RoomsManager";
+import { BulkCsvStudio } from "@/components/admin/BulkCsvStudio";
 import { useBodyScrollLock } from "@/lib/useBodyScrollLock";
 import { 
   Plus, 
@@ -363,7 +364,7 @@ export default function AdminPage() {
     checkCloudAdminStatus
   } = useCurriculumStore();
 
-  type AdminTabId = "csv" | "upload" | "manage" | "chapters" | "subjects" | "classes" | "levels" | "users" | "rooms" | "sql";
+  type AdminTabId = "csv" | "bulk_csv" | "upload" | "manage" | "chapters" | "subjects" | "classes" | "levels" | "users" | "rooms" | "sql";
   const [activeTab, setActiveTab] = useState<AdminTabId>("csv");
   const [isSideMenuOpen, setIsSideMenuOpen] = useState(false);
   const menuContainerRef = useRef<HTMLDivElement>(null);
@@ -1174,6 +1175,7 @@ export default function AdminPage() {
               {(() => {
                 const tabMeta = {
                   csv: { label: "CSV Import", icon: FileSpreadsheet },
+                  bulk_csv: { label: "Bulk CSV", icon: Layers },
                   upload: { label: "Add MCQ", icon: Plus },
                   manage: { label: "Stages", icon: BookOpen, count: allStages.length },
                   chapters: { label: "Chapters", icon: ListOrdered },
@@ -1218,7 +1220,8 @@ export default function AdminPage() {
                 >
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                     {[
-                      { id: "csv", label: "CSV Import", icon: FileSpreadsheet, desc: "Bulk MCQ spreadsheet" },
+                      { id: "csv", label: "CSV Import", icon: FileSpreadsheet, desc: "Single-stage spreadsheet" },
+                      { id: "bulk_csv", label: "Bulk CSV", icon: Layers, desc: "Auto-sort chapters & stages" },
                       { id: "upload", label: "Add MCQ", icon: Plus, desc: "Manual question builder" },
                       { id: "manage", label: "Stages", count: allStages.length, icon: BookOpen, desc: "Edit & organize stages" },
                       { id: "chapters", label: "Chapters", icon: ListOrdered, desc: "Chapter order & titles" },
@@ -1431,6 +1434,20 @@ export default function AdminPage() {
         {/* ======================================================== */}
         {/* TAB 0: UPLOAD VIA CSV FILE (FOR SPECIFIC STAGE OF SPECIFIC CHAPTER OF SUBJECT) */}
         {/* ======================================================== */}
+        {activeTab === "bulk_csv" && (
+          <BulkCsvStudio
+            allClasses={allClasses}
+            allSubjects={allSubjects}
+            existingStages={allStages}
+            defaultGrade={csvGrade}
+            defaultSubjectId={csvSubjectId}
+            addStage={addStage}
+            setChapterNumber={setChapterNumber}
+            onNotify={(msg, type) => showNotification(msg, type)}
+            onJumpToTab={(t) => setActiveTab(t)}
+          />
+        )}
+
         {activeTab === "csv" && (
           <form onSubmit={handleSaveCSVStage} className="space-y-8 animate-in fade-in duration-200">
             
@@ -1447,14 +1464,27 @@ export default function AdminPage() {
                   </p>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={handleDownloadSampleCSV}
-                  className="btn-educhain-secondary text-xs px-3.5 py-2 rounded-xl flex items-center gap-2 self-start sm:self-auto shrink-0"
-                >
-                  <Download className="w-3.5 h-3.5" />
-                  <span>Download Sample CSV Template</span>
-                </button>
+                <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      sound.playClick();
+                      setActiveTab("bulk_csv");
+                    }}
+                    className="btn-educhain-primary text-xs px-3.5 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Layers className="w-3.5 h-3.5" />
+                    <span>Bulk Multi-Chapter CSV</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleDownloadSampleCSV}
+                    className="btn-educhain-secondary text-xs px-3.5 py-2 rounded-xl flex items-center gap-2 cursor-pointer"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>Download Sample CSV Template</span>
+                  </button>
+                </div>
               </div>
 
               {/* Classification Fields: Class, Subject, Chapter & Topic (REQUIRED) */}
